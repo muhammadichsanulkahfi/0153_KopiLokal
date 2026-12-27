@@ -293,18 +293,21 @@ fun MenuCoffeeCard(
 
 
 
-OutlinedTextField(
-value = search,
-onValueChange = { search = it },
+Row(
 modifier = Modifier.fillMaxWidth(),
-placeholder = { Text("Cari nama kopi...") },
-singleLine = true,
-shape = RoundedCornerShape(14.dp),
-trailingIcon = {
-    if (search.isNotEmpty()) {
-        TextButton(onClick = { search = "" }) {
-            Text("Hapus", color = MenuBrown)
-        }
-    }
+verticalAlignment = Alignment.CenterVertically,
+horizontalArrangement = Arrangement.SpaceBetween
+) {
+    Text(
+        "Daftar Menu (${filteredMenu.size})",
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Bold,
+        color = MenuBrown
+    )
+
+    Text(
+        selectedCategory,
+        fontSize = 12.sp,
+        color = MenuLightBrown
+    )
 }
-)
