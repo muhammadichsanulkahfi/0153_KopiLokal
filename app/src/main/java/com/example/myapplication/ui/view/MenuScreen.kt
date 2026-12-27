@@ -1,4 +1,3 @@
-
 package com.example.myapplication.ui.view
 
 import androidx.compose.foundation.background
@@ -34,7 +33,10 @@ fun MenuScreen(
     val categories = listOf("Semua", "Coffee", "Non Coffee", "Snack")
 
     val filteredMenu = menu.filter { coffee ->
-        val matchSearch = coffee.nama.contains(search, ignoreCase = true)
+        val matchSearch = coffee.nama.contains(
+            search.trim(),
+            ignoreCase = true
+        )
 
         val matchCategory = when (selectedCategory) {
             "Semua" -> true
