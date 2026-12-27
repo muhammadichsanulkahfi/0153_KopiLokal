@@ -292,22 +292,8 @@ fun MenuCoffeeCard(
 
 
 
-
-Row(
-modifier = Modifier.fillMaxWidth(),
-verticalAlignment = Alignment.CenterVertically,
-horizontalArrangement = Arrangement.SpaceBetween
-) {
-    Text(
-        "Daftar Menu (${filteredMenu.size})",
-        fontSize = 18.sp,
-        fontWeight = FontWeight.Bold,
-        color = MenuBrown
-    )
-
-    Text(
-        selectedCategory,
-        fontSize = 12.sp,
-        color = MenuLightBrown
-    )
-}
+colors = ButtonDefaults.buttonColors(
+containerColor = MenuBrown,
+disabledContainerColor = Color.LightGray,
+disabledContentColor = Color.DarkGray
+),
