@@ -293,10 +293,12 @@ fun MenuCoffeeCard(
 
 
 
-if (filteredMenu.isEmpty()) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+Box(
+modifier = Modifier.fillMaxSize(),
+contentAlignment = Alignment.Center
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = if (search.isNotBlank()) {
@@ -307,5 +309,16 @@ if (filteredMenu.isEmpty()) {
             color = MenuLightBrown,
             fontSize = 14.sp
         )
+
+        Spacer(Modifier.height(12.dp))
+
+        TextButton(
+            onClick = {
+                search = ""
+                selectedCategory = "Semua"
+            }
+        ) {
+            Text("Reset Filter", color = MenuBrown)
+        }
     }
 }
