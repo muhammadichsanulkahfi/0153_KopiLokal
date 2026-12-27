@@ -289,3 +289,23 @@ fun MenuCoffeeCard(
         }
     }
 }
+
+
+
+
+if (filteredMenu.isEmpty()) {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = if (search.isNotBlank()) {
+                "Menu tidak ditemukan untuk \"$search\""
+            } else {
+                "Belum ada menu dalam kategori ini ☕"
+            },
+            color = MenuLightBrown,
+            fontSize = 14.sp
+        )
+    }
+}
