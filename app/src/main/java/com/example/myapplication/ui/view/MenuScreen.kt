@@ -293,32 +293,18 @@ fun MenuCoffeeCard(
 
 
 
-Box(
-modifier = Modifier.fillMaxSize(),
-contentAlignment = Alignment.Center
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = if (search.isNotBlank()) {
-                "Menu tidak ditemukan untuk \"$search\""
-            } else {
-                "Belum ada menu dalam kategori ini ☕"
-            },
-            color = MenuLightBrown,
-            fontSize = 14.sp
-        )
-
-        Spacer(Modifier.height(12.dp))
-
-        TextButton(
-            onClick = {
-                search = ""
-                selectedCategory = "Semua"
-            }
-        ) {
-            Text("Reset Filter", color = MenuBrown)
+OutlinedTextField(
+value = search,
+onValueChange = { search = it },
+modifier = Modifier.fillMaxWidth(),
+placeholder = { Text("Cari nama kopi...") },
+singleLine = true,
+shape = RoundedCornerShape(14.dp),
+trailingIcon = {
+    if (search.isNotEmpty()) {
+        TextButton(onClick = { search = "" }) {
+            Text("Hapus", color = MenuBrown)
         }
     }
 }
+)
