@@ -12,3 +12,8 @@ data class Coffee(
     val tersedia: Boolean
         get() = stok > 0
 }
+
+
+
+enabled = coffee.tersedia,
+if (coffee.tersedia) "+ Pesan" else "Stok Habis"
