@@ -15,5 +15,12 @@ data class Coffee(
 
 
 
-enabled = coffee.tersedia,
-if (coffee.tersedia) "+ Pesan" else "Stok Habis"
+Text(
+text = if (coffee.tersedia) {
+    "Stok: ${coffee.stok}"
+} else {
+    "Stok habis"
+},
+fontSize = 11.sp,
+color = if (coffee.tersedia) Color.Gray else Color.Red
+)
