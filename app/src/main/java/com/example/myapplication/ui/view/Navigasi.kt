@@ -1,10 +1,11 @@
+package com.example.myapplication.ui.view
 
-package com.example.myapplication.view.uicontroller
-
+import android.app.Application
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.NavigationBar
@@ -14,6 +15,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.myapplication.network.TokenManager
+import com.example.myapplication.viewmodel.AuthViewModel
 import com.example.myapplication.viewmodel.CoffeeViewModel
 import com.example.myapplication.viewmodel.PesananViewModel
 
@@ -33,8 +36,15 @@ fun Navigasi() {
 
     val navController = rememberNavController()
 
+    val context = LocalContext.current.applicationContext
+    val application = context as Application
+
+    val authViewModel = remember {
+        AuthViewModel(TokenManager(context))
+    }
+
     val coffeeViewModel = remember {
-        CoffeeViewModel()
+        CoffeeViewModel(application)
     }
 
     val pesananViewModel = remember {
@@ -56,7 +66,6 @@ fun Navigasi() {
         bottomBar = {
             if (currentRoute in halamanBawah) {
                 NavigationBar {
-
                     val menuBawah = listOf(
                         Triple(Halaman.HOME, "⌂", "Beranda"),
                         Triple(Halaman.MENU, "☕", "Menu"),
@@ -66,7 +75,6 @@ fun Navigasi() {
                     )
 
                     menuBawah.forEach { (route, simbol, nama) ->
-
                         NavigationBarItem(
                             selected = currentRoute == route,
                             onClick = {
@@ -97,12 +105,20 @@ fun Navigasi() {
             modifier = Modifier.padding(innerPadding)
         ) {
 
+            // LOGIN
             composable(Halaman.LOGIN) {
                 LoginScreen(
-                    onLogin = { _, _ ->
-                        navController.navigate(Halaman.HOME) {
-                            popUpTo(Halaman.LOGIN) {
-                                inclusive = true
+                    pesanError = authViewModel.pesanError.value,
+                    isLoading = authViewModel.isLoading.value,
+                    onLogin = { email, password ->
+                        authViewModel.login(
+                            email = email,
+                            password = password
+                        ) {
+                            navController.navigate(Halaman.HOME) {
+                                popUpTo(Halaman.LOGIN) {
+                                    inclusive = true
+                                }
                             }
                         }
                     },
@@ -112,12 +128,21 @@ fun Navigasi() {
                 )
             }
 
+            // REGISTER
             composable(Halaman.REGISTER) {
                 RegisterScreen(
-                    onRegister = { _, _, _ ->
-                        navController.navigate(Halaman.HOME) {
-                            popUpTo(Halaman.REGISTER) {
-                                inclusive = true
+                    pesanError = authViewModel.pesanError.value,
+                    isLoading = authViewModel.isLoading.value,
+                    onRegister = { nama, email, password ->
+                        authViewModel.register(
+                            nama = nama,
+                            email = email,
+                            password = password
+                        ) {
+                            navController.navigate(Halaman.HOME) {
+                                popUpTo(Halaman.REGISTER) {
+                                    inclusive = true
+                                }
                             }
                         }
                     },
@@ -127,6 +152,7 @@ fun Navigasi() {
                 )
             }
 
+            // HOME
             composable(Halaman.HOME) {
                 HomeScreen(
                     menu = coffeeViewModel.daftarCoffee,
@@ -143,16 +169,22 @@ fun Navigasi() {
                 )
             }
 
+            // MENU
             composable(Halaman.MENU) {
                 MenuScreen(
                     menu = coffeeViewModel.daftarCoffee,
+                    isAdmin = authViewModel.userAktif.value?.role == "ADMIN",
                     onAddCart = { coffee ->
                         pesananViewModel.tambahPesanan(coffee)
                         navController.navigate(Halaman.PESANAN)
+                    },
+                    onDelete = { coffee ->
+                        coffeeViewModel.hapusCoffee(coffee.id)
                     }
                 )
             }
 
+            // PESANAN
             composable(Halaman.PESANAN) {
                 PesananScreen(
                     cartItems = pesananViewModel.keranjang,
@@ -168,15 +200,19 @@ fun Navigasi() {
                 )
             }
 
+            // RIWAYAT
             composable(Halaman.RIWAYAT) {
                 RiwayatPesananScreen(
                     daftarPesanan = pesananViewModel.riwayatPesanan
                 )
             }
 
+            // PROFIL
             composable(Halaman.PROFIL) {
                 ProfilScreen(
                     onLogout = {
+                        authViewModel.logout()
+
                         navController.navigate(Halaman.LOGIN) {
                             popUpTo(Halaman.HOME) {
                                 inclusive = true
@@ -186,6 +222,7 @@ fun Navigasi() {
                 )
             }
 
+            // ADMIN
             composable(Halaman.ADMIN) {
                 AdminScreen(
                     totalMenu = coffeeViewModel.daftarCoffee.size

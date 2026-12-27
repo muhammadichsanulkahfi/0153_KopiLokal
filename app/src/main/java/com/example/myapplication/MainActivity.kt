@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.example.myapplication.ui.theme.MyApplicationTheme
-import com.example.myapplication.view.uicontroller.Navigasi
+import com.example.myapplication.ui.view.Navigasi
 
 class MainActivity : ComponentActivity() {
 

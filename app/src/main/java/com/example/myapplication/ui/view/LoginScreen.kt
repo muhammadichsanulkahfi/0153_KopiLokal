@@ -1,5 +1,5 @@
 
-package com.example.myapplication.view.uicontroller
+package com.example.myapplication.ui.view
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -25,7 +25,9 @@ private val CoffeeLight = Color(0xFF9B6B4A)
 @Composable
 fun LoginScreen(
     onLogin: (String, String) -> Unit = { _, _ -> },
-    onRegister: () -> Unit = {}
+    onRegister: () -> Unit = {},
+    pesanError: String = "",
+    isLoading: Boolean = false
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -88,6 +90,7 @@ fun LoginScreen(
                         Text("Masukkan email")
                     },
                     singleLine = true,
+                    enabled = !isLoading,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email
                     ),
@@ -106,6 +109,7 @@ fun LoginScreen(
                         Text("Masukkan password")
                     },
                     singleLine = true,
+                    enabled = !isLoading,
                     visualTransformation =
                         if (showPassword)
                             VisualTransformation.None
@@ -115,7 +119,8 @@ fun LoginScreen(
                         TextButton(
                             onClick = {
                                 showPassword = !showPassword
-                            }
+                            },
+                            enabled = !isLoading
                         ) {
                             Text(
                                 if (showPassword) "Sembunyi"
@@ -127,12 +132,24 @@ fun LoginScreen(
                     shape = RoundedCornerShape(12.dp)
                 )
 
+                // Pesan error dari backend
+                if (pesanError.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Text(
+                        text = pesanError,
+                        color = Color.Red,
+                        fontSize = 13.sp
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(25.dp))
 
                 Button(
                     onClick = {
                         onLogin(email, password)
                     },
+                    enabled = !isLoading,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
@@ -141,11 +158,19 @@ fun LoginScreen(
                         containerColor = CoffeeBrown
                     )
                 ) {
-                    Text(
-                        "LOGIN",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(23.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(
+                            "LOGIN",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(15.dp))
@@ -160,7 +185,10 @@ fun LoginScreen(
                         color = Color.Gray
                     )
 
-                    TextButton(onClick = onRegister) {
+                    TextButton(
+                        onClick = onRegister,
+                        enabled = !isLoading
+                    ) {
                         Text(
                             "Daftar",
                             color = CoffeeBrown,

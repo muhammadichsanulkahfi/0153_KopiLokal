@@ -1,5 +1,5 @@
 
-package com.example.myapplication.view.uicontroller
+package com.example.myapplication.ui.view
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -23,23 +23,18 @@ private val MenuLightBrown = Color(0xFF9B6B4A)
 @Composable
 fun MenuScreen(
     menu: List<Coffee> = emptyList(),
-    onAddCart: (Coffee) -> Unit = {}
+    onAddCart: (Coffee) -> Unit = {},
+    isAdmin: Boolean = false,
+    onDelete: (Coffee) -> Unit = {}
 ) {
     var search by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("Semua") }
+    var coffeeToDelete by remember { mutableStateOf<Coffee?>(null) }
 
-    val categories = listOf(
-        "Semua",
-        "Coffee",
-        "Non Coffee",
-        "Snack"
-    )
+    val categories = listOf("Semua", "Coffee", "Non Coffee", "Snack")
 
     val filteredMenu = menu.filter { coffee ->
-        val matchSearch = coffee.nama.contains(
-            search,
-            ignoreCase = true
-        )
+        val matchSearch = coffee.nama.contains(search, ignoreCase = true)
 
         val matchCategory = when (selectedCategory) {
             "Semua" -> true
@@ -59,56 +54,46 @@ fun MenuScreen(
             .padding(18.dp)
     ) {
         Text(
-            text = "Menu KopiLokal ☕",
+            "Menu KopiLokal ☕",
             fontSize = 25.sp,
             fontWeight = FontWeight.Bold,
             color = MenuBrown
         )
 
         Text(
-            text = "Temukan minuman favoritmu",
+            "Temukan minuman favoritmu",
             fontSize = 13.sp,
             color = MenuLightBrown
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(Modifier.height(20.dp))
 
-        // PENCARIAN MENU
         OutlinedTextField(
             value = search,
             onValueChange = { search = it },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = {
-                Text("Cari nama kopi...")
-            },
+            placeholder = { Text("Cari nama kopi...") },
             singleLine = true,
             shape = RoundedCornerShape(14.dp)
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(Modifier.height(16.dp))
 
         Text(
-            text = "Kategori",
+            "Kategori",
             fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
             color = MenuBrown
         )
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(Modifier.height(10.dp))
 
-        // FILTER KATEGORI
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             categories.forEach { category ->
                 FilterChip(
                     selected = selectedCategory == category,
-                    onClick = {
-                        selectedCategory = category
-                    },
-                    label = {
-                        Text(category)
-                    },
+                    onClick = { selectedCategory = category },
+                    label = { Text(category) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MenuBrown,
                         selectedLabelColor = Color.White
@@ -117,25 +102,24 @@ fun MenuScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(Modifier.height(18.dp))
 
         Text(
-            text = "Daftar Menu (${filteredMenu.size})",
+            "Daftar Menu (${filteredMenu.size})",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             color = MenuBrown
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(Modifier.height(12.dp))
 
-        // DAFTAR PRODUK
         if (filteredMenu.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Menu tidak ditemukan ☕",
+                    "Menu tidak ditemukan ☕",
                     color = MenuLightBrown
                 )
             }
@@ -147,17 +131,44 @@ fun MenuScreen(
                 items(filteredMenu) { coffee ->
                     MenuCoffeeCard(
                         coffee = coffee,
-                        onAddCart = {
-                            onAddCart(coffee)
-                        }
+                        isAdmin = isAdmin,
+                        onAddCart = { onAddCart(coffee) },
+                        onDelete = { coffeeToDelete = coffee }
                     )
                 }
             }
         }
     }
+
+    // Dialog konfirmasi hapus
+    coffeeToDelete?.let { coffee ->
+        AlertDialog(
+            onDismissRequest = { coffeeToDelete = null },
+            title = { Text("Hapus Menu?") },
+            text = {
+                Text("Apakah kamu yakin ingin menghapus ${coffee.nama}?")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDelete(coffee)
+                        coffeeToDelete = null
+                    }
+                ) {
+                    Text("Hapus", color = Color.Red)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { coffeeToDelete = null }
+                ) {
+                    Text("Batal", color = MenuBrown)
+                }
+            }
+        )
+    }
 }
 
-// GAMBAR SESUAI NAMA PRODUK
 fun gambarMenuCoffee(nama: String): String {
     return when {
         nama.contains("gula aren", ignoreCase = true) -> "☕"
@@ -169,11 +180,12 @@ fun gambarMenuCoffee(nama: String): String {
     }
 }
 
-// KARTU PRODUK
 @Composable
 fun MenuCoffeeCard(
     coffee: Coffee,
-    onAddCart: () -> Unit
+    onAddCart: () -> Unit,
+    isAdmin: Boolean = false,
+    onDelete: () -> Unit = {}
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -189,7 +201,6 @@ fun MenuCoffeeCard(
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // GAMBAR PRODUK
             Box(
                 modifier = Modifier
                     .size(85.dp)
@@ -200,48 +211,46 @@ fun MenuCoffeeCard(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = gambarMenuCoffee(coffee.nama),
+                    gambarMenuCoffee(coffee.nama),
                     fontSize = 38.sp
                 )
             }
 
-            Spacer(modifier = Modifier.width(13.dp))
+            Spacer(Modifier.width(13.dp))
 
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = coffee.nama,
+                    coffee.nama,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = MenuBrown
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(Modifier.height(4.dp))
 
                 Text(
-                    text = coffee.deskripsi,
+                    coffee.deskripsi,
                     fontSize = 11.sp,
                     color = Color.Gray,
                     maxLines = 2
                 )
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(Modifier.height(6.dp))
 
                 Text(
-                    text = "Rp ${"%,.0f".format(coffee.harga)}",
+                    "Rp ${"%,.0f".format(coffee.harga)}",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = MenuLightBrown
                 )
 
                 Text(
-                    text = "Stok: ${coffee.stok}",
+                    "Stok: ${coffee.stok}",
                     fontSize = 11.sp,
                     color = Color.Gray
                 )
 
-                Spacer(modifier = Modifier.height(7.dp))
+                Spacer(Modifier.height(7.dp))
 
                 Button(
                     onClick = onAddCart,
@@ -254,10 +263,25 @@ fun MenuCoffeeCard(
                     shape = RoundedCornerShape(9.dp)
                 ) {
                     Text(
-                        if (coffee.stok > 0) "+ Pesan"
-                        else "Stok Habis",
+                        if (coffee.stok > 0) "+ Pesan" else "Stok Habis",
                         fontSize = 12.sp
                     )
+                }
+
+                if (isAdmin) {
+                    Spacer(Modifier.height(5.dp))
+
+                    OutlinedButton(
+                        onClick = onDelete,
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(5.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color.Red
+                        ),
+                        shape = RoundedCornerShape(9.dp)
+                    ) {
+                        Text("Hapus Menu", fontSize = 12.sp)
+                    }
                 }
             }
         }

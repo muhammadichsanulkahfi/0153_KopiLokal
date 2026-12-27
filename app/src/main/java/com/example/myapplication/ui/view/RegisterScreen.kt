@@ -1,6 +1,7 @@
 
-package com.example.myapplication.view.uicontroller
+package com.example.myapplication.ui.view
 
+import android.util.Patterns
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,7 +20,9 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun RegisterScreen(
     onRegister: (String, String, String) -> Unit = { _, _, _ -> },
-    onLogin: () -> Unit = {}
+    onLogin: () -> Unit = {},
+    pesanError: String = "",
+    isLoading: Boolean = false
 ) {
     val brown = Color(0xFF5D3825)
     val cream = Color(0xFFF7F0E5)
@@ -38,10 +41,7 @@ fun RegisterScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(
-            "☕",
-            fontSize = 60.sp
-        )
+        Text("☕", fontSize = 60.sp)
 
         Text(
             "KopiLokal",
@@ -84,6 +84,7 @@ fun RegisterScreen(
                     label = { Text("Nama Lengkap") },
                     placeholder = { Text("Masukkan nama") },
                     singleLine = true,
+                    enabled = !isLoading,
                     shape = RoundedCornerShape(12.dp)
                 )
 
@@ -96,6 +97,7 @@ fun RegisterScreen(
                     label = { Text("Email") },
                     placeholder = { Text("Masukkan email") },
                     singleLine = true,
+                    enabled = !isLoading,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email
                     ),
@@ -109,9 +111,9 @@ fun RegisterScreen(
                     onValueChange = { password = it },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Password") },
-                    visualTransformation =
-                        PasswordVisualTransformation(),
                     singleLine = true,
+                    enabled = !isLoading,
+                    visualTransformation = PasswordVisualTransformation(),
                     shape = RoundedCornerShape(12.dp)
                 )
 
@@ -119,21 +121,30 @@ fun RegisterScreen(
 
                 OutlinedTextField(
                     value = konfirmasiPassword,
-                    onValueChange = {
-                        konfirmasiPassword = it
-                    },
+                    onValueChange = { konfirmasiPassword = it },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Konfirmasi Password") },
-                    visualTransformation =
-                        PasswordVisualTransformation(),
                     singleLine = true,
+                    enabled = !isLoading,
+                    visualTransformation = PasswordVisualTransformation(),
                     shape = RoundedCornerShape(12.dp)
                 )
 
+                // Validasi lokal
                 if (errorMessage.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         errorMessage,
+                        color = Color.Red,
+                        fontSize = 12.sp
+                    )
+                }
+
+                // Pesan error dari backend
+                if (pesanError.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        pesanError,
                         color = Color.Red,
                         fontSize = 12.sp
                     )
@@ -148,36 +159,29 @@ fun RegisterScreen(
                                     email.isBlank() ||
                                     password.isBlank() ||
                                     konfirmasiPassword.isBlank() -> {
-                                errorMessage =
-                                    "Semua kolom wajib diisi"
+                                errorMessage = "Semua kolom wajib diisi."
                             }
 
-                            !android.util.Patterns.EMAIL_ADDRESS
+                            !Patterns.EMAIL_ADDRESS
                                 .matcher(email).matches() -> {
-                                errorMessage =
-                                    "Format email tidak valid"
+                                errorMessage = "Format email tidak valid."
                             }
 
                             password.length < 8 -> {
-                                errorMessage =
-                                    "Password minimal 8 karakter"
+                                errorMessage = "Password minimal 8 karakter."
                             }
 
                             password != konfirmasiPassword -> {
-                                errorMessage =
-                                    "Konfirmasi password tidak sama"
+                                errorMessage = "Konfirmasi password tidak sama."
                             }
 
                             else -> {
                                 errorMessage = ""
-                                onRegister(
-                                    nama,
-                                    email,
-                                    password
-                                )
+                                onRegister(nama, email, password)
                             }
                         }
                     },
+                    enabled = !isLoading,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
@@ -186,10 +190,18 @@ fun RegisterScreen(
                         containerColor = brown
                     )
                 ) {
-                    Text(
-                        "DAFTAR SEKARANG",
-                        fontWeight = FontWeight.Bold
-                    )
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(23.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(
+                            "DAFTAR SEKARANG",
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -205,7 +217,10 @@ fun RegisterScreen(
                         fontSize = 13.sp
                     )
 
-                    TextButton(onClick = onLogin) {
+                    TextButton(
+                        onClick = onLogin,
+                        enabled = !isLoading
+                    ) {
                         Text(
                             "Login",
                             color = brown,

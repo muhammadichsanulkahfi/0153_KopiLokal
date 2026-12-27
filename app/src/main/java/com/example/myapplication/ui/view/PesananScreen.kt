@@ -1,5 +1,6 @@
-package com.example.myapplication.view.uicontroller
+package com.example.myapplication.ui.view
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -228,7 +229,7 @@ fun PesananScreen(
                                 ),
                                 border =
                                     if (metodePembayaran == nama)
-                                        androidx.compose.foundation.BorderStroke(
+                                        BorderStroke(
                                             1.5.dp,
                                             OrderBrown
                                         )

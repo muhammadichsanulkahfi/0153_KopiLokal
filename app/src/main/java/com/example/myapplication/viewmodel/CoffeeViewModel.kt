@@ -1,89 +1,186 @@
-
 package com.example.myapplication.viewmodel
 
+import android.app.Application
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
-import androidx.lifecycle.ViewModel
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.myapplication.model.Coffee
+import com.example.myapplication.network.CoffeeRequest
+import com.example.myapplication.network.RetrofitClient
+import com.example.myapplication.network.TokenManager
+import kotlinx.coroutines.launch
 
-class CoffeeViewModel : ViewModel() {
+class CoffeeViewModel(application: Application) :
+    AndroidViewModel(application) {
+
+    private val api = RetrofitClient.apiService
+
+    private val tokenManager = TokenManager(application)
 
     private val _daftarCoffee = mutableStateListOf<Coffee>()
 
     val daftarCoffee: List<Coffee>
         get() = _daftarCoffee
 
-    init {
-        tambahDataAwal()
+    var loading by mutableStateOf(false)
+        private set
+
+    var pesanError by mutableStateOf<String?>(null)
+        private set
+
+    private fun getToken(): String? {
+        val token = tokenManager.getAccessToken()
+
+        if (token.isNullOrBlank()) {
+            pesanError = "Silakan login terlebih dahulu"
+            return null
+        }
+
+        return "Bearer $token"
     }
 
-    private fun tambahDataAwal() {
-        _daftarCoffee.addAll(
-            listOf(
-                Coffee(
-                    id = 1,
-                    nama = "Kopi Susu Gula Aren",
-                    kategoriId = 1,
-                    harga = 18000.0,
-                    deskripsi = "Espresso, susu segar, dan gula aren",
-                    stok = 20
-                ),
-                Coffee(
-                    id = 2,
-                    nama = "Americano",
-                    kategoriId = 1,
-                    harga = 15000.0,
-                    deskripsi = "Kopi espresso dengan air",
-                    stok = 15
-                ),
-                Coffee(
-                    id = 3,
-                    nama = "Matcha Latte",
-                    kategoriId = 2,
-                    harga = 22000.0,
-                    deskripsi = "Matcha dengan susu segar",
-                    stok = 12
-                ),
-                Coffee(
-                    id = 4,
-                    nama = "Chocolate Latte",
-                    kategoriId = 2,
-                    harga = 20000.0,
-                    deskripsi = "Cokelat dengan susu creamy",
-                    stok = 10
-                ),
-                Coffee(
-                    id = 5,
-                    nama = "Croissant",
-                    kategoriId = 3,
-                    harga = 16000.0,
-                    deskripsi = "Roti pastry renyah dan lembut",
-                    stok = 8
-                )
-            )
-        )
+    init {
+        ambilCoffee()
+    }
+
+    fun ambilCoffee() {
+        viewModelScope.launch {
+            loading = true
+            pesanError = null
+
+            try {
+                val response = api.getCoffee()
+
+                if (response.isSuccessful) {
+                    val data = response.body().orEmpty()
+
+                    _daftarCoffee.clear()
+
+                    _daftarCoffee.addAll(
+                        data.map {
+                            Coffee(
+                                id = it.id,
+                                nama = it.nama,
+                                kategoriId = it.kategori_id,
+                                harga = it.harga,
+                                deskripsi = it.deskripsi.orEmpty(),
+                                stok = it.stok,
+                                gambar = it.gambar.orEmpty()
+                            )
+                        }
+                    )
+                } else {
+                    pesanError =
+                        "Gagal mengambil menu: ${response.code()}"
+                }
+            } catch (e: Exception) {
+                pesanError = "Koneksi gagal: ${e.message}"
+            } finally {
+                loading = false
+            }
+        }
     }
 
     fun tambahCoffee(coffee: Coffee) {
-        val idBaru = (_daftarCoffee.maxOfOrNull { it.id } ?: 0) + 1
+        val token = getToken() ?: return
 
-        _daftarCoffee.add(
-            coffee.copy(id = idBaru)
-        )
+        viewModelScope.launch {
+            loading = true
+            pesanError = null
+
+            try {
+                val request = CoffeeRequest(
+                    nama = coffee.nama,
+                    kategori_id = coffee.kategoriId,
+                    harga = coffee.harga,
+                    deskripsi = coffee.deskripsi,
+                    stok = coffee.stok,
+                    gambar = coffee.gambar
+                )
+
+                val response = api.createCoffee(
+                    token,
+                    request
+                )
+
+                if (response.isSuccessful) {
+                    ambilCoffee()
+                } else {
+                    pesanError =
+                        "Gagal menambahkan menu: ${response.code()}"
+                }
+            } catch (e: Exception) {
+                pesanError = "Koneksi gagal: ${e.message}"
+            } finally {
+                loading = false
+            }
+        }
     }
 
     fun ubahCoffee(coffee: Coffee) {
-        val index = _daftarCoffee.indexOfFirst {
-            it.id == coffee.id
-        }
+        val token = getToken() ?: return
 
-        if (index != -1) {
-            _daftarCoffee[index] = coffee
+        viewModelScope.launch {
+            loading = true
+            pesanError = null
+
+            try {
+                val request = CoffeeRequest(
+                    nama = coffee.nama,
+                    kategori_id = coffee.kategoriId,
+                    harga = coffee.harga,
+                    deskripsi = coffee.deskripsi,
+                    stok = coffee.stok,
+                    gambar = coffee.gambar
+                )
+
+                val response = api.updateCoffee(
+                    token,
+                    coffee.id,
+                    request
+                )
+
+                if (response.isSuccessful) {
+                    ambilCoffee()
+                } else {
+                    pesanError =
+                        "Gagal mengubah menu: ${response.code()}"
+                }
+            } catch (e: Exception) {
+                pesanError = "Koneksi gagal: ${e.message}"
+            } finally {
+                loading = false
+            }
         }
     }
 
     fun hapusCoffee(id: Int) {
-        _daftarCoffee.removeAll {
-            it.id == id
+        val token = getToken() ?: return
+
+        viewModelScope.launch {
+            loading = true
+            pesanError = null
+
+            try {
+                val response = api.deleteCoffee(
+                    token,
+                    id
+                )
+
+                if (response.isSuccessful) {
+                    ambilCoffee()
+                } else {
+                    pesanError =
+                        "Gagal menghapus menu: ${response.code()}"
+                }
+            } catch (e: Exception) {
+                pesanError = "Koneksi gagal: ${e.message}"
+            } finally {
+                loading = false
+            }
         }
     }
 }

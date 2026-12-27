@@ -1,14 +1,20 @@
 
 package com.example.myapplication.viewmodel
 
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.myapplication.model.User
+import com.example.myapplication.network.LoginRequest
+import com.example.myapplication.network.RegisterRequest
+import com.example.myapplication.network.RetrofitClient
+import com.example.myapplication.network.TokenManager
+import com.google.gson.JsonParser
+import kotlinx.coroutines.launch
 
-class AuthViewModel : ViewModel() {
-
-    private val daftarUser = mutableStateListOf<User>()
+class AuthViewModel(
+    private val tokenManager: TokenManager
+) : ViewModel() {
 
     var userAktif = mutableStateOf<User?>(null)
         private set
@@ -16,69 +22,148 @@ class AuthViewModel : ViewModel() {
     var pesanError = mutableStateOf("")
         private set
 
+    var isLoading = mutableStateOf(false)
+        private set
+
     fun register(
         nama: String,
         email: String,
-        password: String
-    ): Boolean {
-
+        password: String,
+        onSuccess: () -> Unit
+    ) {
         if (nama.isBlank() || email.isBlank() || password.isBlank()) {
-            pesanError.value = "Semua kolom harus diisi"
-            return false
+            pesanError.value = "Semua kolom harus diisi."
+            return
         }
 
-        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            pesanError.value = "Format email tidak valid"
-            return false
+        if (password.length < 8) {
+            pesanError.value = "Password minimal 8 karakter."
+            return
         }
 
-        if (password.length < 6) {
-            pesanError.value = "Password minimal 6 karakter"
-            return false
+        viewModelScope.launch {
+            isLoading.value = true
+            pesanError.value = ""
+
+            try {
+                val response = RetrofitClient.apiService.register(
+                    RegisterRequest(nama, email, password)
+                )
+
+                if (response.isSuccessful) {
+                    val data = response.body()
+
+                    if (
+                        data?.user != null &&
+                        data.accessToken != null &&
+                        data.refreshToken != null
+                    ) {
+                        tokenManager.saveTokens(
+                            data.accessToken,
+                            data.refreshToken
+                        )
+
+                        userAktif.value = User(
+                            id = data.user.id,
+                            nama = data.user.nama,
+                            email = data.user.email,
+                            role = data.user.role.uppercase()
+                        )
+
+                        onSuccess()
+                    } else {
+                        pesanError.value = "Data registrasi tidak lengkap."
+                    }
+                } else {
+                    pesanError.value = ambilPesanError(
+                        response.errorBody()?.string(),
+                        "Registrasi gagal."
+                    )
+                }
+            } catch (e: Exception) {
+                pesanError.value =
+                    "Tidak dapat terhubung ke server. Periksa koneksi Wi-Fi."
+            } finally {
+                isLoading.value = false
+            }
         }
-
-        if (daftarUser.any { it.email.equals(email, ignoreCase = true) }) {
-            pesanError.value = "Email sudah terdaftar"
-            return false
-        }
-
-        val userBaru = User(
-            id = (daftarUser.maxOfOrNull { it.id } ?: 0) + 1,
-            nama = nama,
-            email = email,
-            password = password,
-            role = "PELANGGAN"
-        )
-
-        daftarUser.add(userBaru)
-        userAktif.value = userBaru
-        pesanError.value = ""
-
-        return true
     }
 
     fun login(
         email: String,
-        password: String
-    ): Boolean {
-
-        val user = daftarUser.find {
-            it.email.equals(email, ignoreCase = true) &&
-                    it.password == password
+        password: String,
+        onSuccess: () -> Unit
+    ) {
+        if (email.isBlank() || password.isBlank()) {
+            pesanError.value = "Email dan password wajib diisi."
+            return
         }
 
-        if (user != null) {
-            userAktif.value = user
+        viewModelScope.launch {
+            isLoading.value = true
             pesanError.value = ""
-            return true
-        }
 
-        pesanError.value = "Email atau password salah"
-        return false
+            try {
+                val response = RetrofitClient.apiService.login(
+                    LoginRequest(email, password)
+                )
+
+                if (response.isSuccessful) {
+                    val data = response.body()
+
+                    if (
+                        data?.user != null &&
+                        data.accessToken != null &&
+                        data.refreshToken != null
+                    ) {
+                        tokenManager.saveTokens(
+                            data.accessToken,
+                            data.refreshToken
+                        )
+
+                        userAktif.value = User(
+                            id = data.user.id,
+                            nama = data.user.nama,
+                            email = data.user.email,
+                            role = data.user.role.uppercase()
+                        )
+
+                        onSuccess()
+                    } else {
+                        pesanError.value = "Data login tidak lengkap."
+                    }
+                } else {
+                    pesanError.value = ambilPesanError(
+                        response.errorBody()?.string(),
+                        "Login gagal."
+                    )
+                }
+            } catch (e: Exception) {
+                pesanError.value =
+                    "Tidak dapat terhubung ke server. Periksa koneksi Wi-Fi."
+            } finally {
+                isLoading.value = false
+            }
+        }
     }
 
     fun logout() {
+        tokenManager.clearTokens()
         userAktif.value = null
         pesanError.value = ""
+    }
+
+    private fun ambilPesanError(
+        errorBody: String?,
+        pesanDefault: String
+    ): String {
+        return try {
+            JsonParser.parseString(errorBody)
+                .asJsonObject
+                .get("message")
+                .asString
+        } catch (e: Exception) {
+            pesanDefault
+        }
     }
 }
