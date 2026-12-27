@@ -1,4 +1,3 @@
-
 package com.example.myapplication.model
 
 data class Coffee(
@@ -9,4 +8,7 @@ data class Coffee(
     val deskripsi: String,
     val stok: Int,
     val gambar: String = ""
-)
+) {
+    val tersedia: Boolean
+        get() = stok > 0
+}

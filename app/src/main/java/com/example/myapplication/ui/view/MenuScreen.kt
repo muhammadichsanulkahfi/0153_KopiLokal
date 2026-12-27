@@ -292,8 +292,3 @@ fun MenuCoffeeCard(
 
 
 
-colors = ButtonDefaults.buttonColors(
-containerColor = MenuBrown,
-disabledContainerColor = Color.LightGray,
-disabledContentColor = Color.DarkGray
-),
