@@ -187,6 +187,7 @@ class CoffeeViewModel(application: Application) :
 
 
 
-fun resetPesanError() {
-    pesanError = null
+fun cobaMuatUlang() {
+    resetPesanError()
+    ambilCoffee()
 }
