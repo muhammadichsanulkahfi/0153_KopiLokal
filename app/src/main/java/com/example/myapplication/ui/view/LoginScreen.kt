@@ -33,6 +33,11 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
 
+    val emailValid = android.util.Patterns.EMAIL_ADDRESS
+        .matcher(email.trim()).matches()
+
+    val formValid = emailValid && password.isNotBlank()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -94,8 +99,17 @@ fun LoginScreen(
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email
                     ),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    isError = email.isNotBlank() && !emailValid
                 )
+
+                if (email.isNotBlank() && !emailValid) {
+                    Text(
+                        text = "Format email belum valid.",
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 12.sp
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(15.dp))
 
@@ -129,16 +143,18 @@ fun LoginScreen(
                             )
                         }
                     },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password
+                    ),
                     shape = RoundedCornerShape(12.dp)
                 )
 
-                // Pesan error dari backend
                 if (pesanError.isNotBlank()) {
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
                         text = pesanError,
-                        color = Color.Red,
+                        color = MaterialTheme.colorScheme.error,
                         fontSize = 13.sp
                     )
                 }
@@ -147,15 +163,16 @@ fun LoginScreen(
 
                 Button(
                     onClick = {
-                        onLogin(email, password)
+                        onLogin(email.trim(), password)
                     },
-                    enabled = !isLoading,
+                    enabled = !isLoading && formValid,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = CoffeeBrown
+                        containerColor = CoffeeBrown,
+                        disabledContainerColor = Color.LightGray
                     )
                 ) {
                     if (isLoading) {
