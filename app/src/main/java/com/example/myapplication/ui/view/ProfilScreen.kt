@@ -1,3 +1,4 @@
+
 package com.example.myapplication.ui.view
 
 import androidx.compose.foundation.background
@@ -10,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -25,6 +27,21 @@ fun ProfilScreen(
     onEditProfile: () -> Unit = {},
     onLogout: () -> Unit = {}
 ) {
+    val namaTampilan = nama.trim().ifEmpty {
+        "Pengguna KopiLokal"
+    }
+
+    val emailTampilan = email.trim().ifEmpty {
+        "Email belum tersedia"
+    }
+
+    val roleTampilan = role.trim()
+        .ifEmpty { "PELANGGAN" }
+        .uppercase()
+
+    val inisial = namaTampilan.firstOrNull()
+        ?.uppercase() ?: "K"
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -48,7 +65,7 @@ fun ProfilScreen(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = nama.firstOrNull()?.uppercase() ?: "K",
+                text = inisial,
                 fontSize = 45.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
@@ -58,17 +75,31 @@ fun ProfilScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = nama,
+            text = namaTampilan,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = ProfileBrown
+            color = ProfileBrown,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
 
-        Text(
-            text = role,
-            fontSize = 13.sp,
-            color = ProfileLight
-        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Surface(
+            color = Color(0xFFEAD9C8),
+            shape = RoundedCornerShape(20.dp)
+        ) {
+            Text(
+                text = roleTampilan,
+                modifier = Modifier.padding(
+                    horizontal = 16.dp,
+                    vertical = 6.dp
+                ),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = ProfileBrown
+            )
+        }
 
         Spacer(modifier = Modifier.height(30.dp))
 
@@ -77,9 +108,14 @@ fun ProfilScreen(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
                 containerColor = Color.White
+            ),
+            elevation = CardDefaults.cardElevation(
+                defaultElevation = 2.dp
             )
         ) {
-            Column(modifier = Modifier.padding(18.dp)) {
+            Column(
+                modifier = Modifier.padding(18.dp)
+            ) {
                 Text(
                     text = "Informasi Akun",
                     fontSize = 18.sp,
@@ -89,20 +125,65 @@ fun ProfilScreen(
 
                 Spacer(modifier = Modifier.height(18.dp))
 
-                Text("Nama Lengkap", color = ProfileLight)
                 Text(
-                    text = nama,
+                    text = "Nama Lengkap",
+                    color = ProfileLight,
+                    fontSize = 13.sp
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = namaTampilan,
                     fontWeight = FontWeight.Medium,
-                    color = ProfileBrown
+                    color = ProfileBrown,
+                    fontSize = 15.sp
                 )
 
                 Spacer(modifier = Modifier.height(15.dp))
 
-                Text("Email", color = ProfileLight)
+                HorizontalDivider(
+                    color = ProfileCream
+                )
+
+                Spacer(modifier = Modifier.height(15.dp))
+
                 Text(
-                    text = email,
+                    text = "Email",
+                    color = ProfileLight,
+                    fontSize = 13.sp
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = emailTampilan,
                     fontWeight = FontWeight.Medium,
-                    color = ProfileBrown
+                    color = ProfileBrown,
+                    fontSize = 15.sp
+                )
+
+                Spacer(modifier = Modifier.height(15.dp))
+
+                HorizontalDivider(
+                    color = ProfileCream
+                )
+
+                Spacer(modifier = Modifier.height(15.dp))
+
+                Text(
+                    text = "Hak Akses",
+                    color = ProfileLight,
+                    fontSize = 13.sp
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = roleTampilan,
+                    fontWeight = FontWeight.Medium,
+                    color = ProfileBrown,
+                    fontSize = 15.sp
                 )
             }
         }
@@ -111,23 +192,35 @@ fun ProfilScreen(
 
         Button(
             onClick = onEditProfile,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = ProfileBrown
             ),
             shape = RoundedCornerShape(12.dp)
         ) {
-            Text("Edit Profil")
+            Text(
+                text = "Edit Profil",
+                fontWeight = FontWeight.Bold
+            )
         }
+
+        Spacer(modifier = Modifier.height(10.dp))
 
         OutlinedButton(
             onClick = onLogout,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = ProfileBrown
+            )
         ) {
             Text(
                 text = "Keluar",
-                color = ProfileBrown
+                fontWeight = FontWeight.Bold
             )
         }
     }
