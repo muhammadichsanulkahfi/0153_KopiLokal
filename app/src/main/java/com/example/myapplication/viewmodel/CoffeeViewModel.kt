@@ -1,3 +1,4 @@
+
 package com.example.myapplication.viewmodel
 
 import android.app.Application
@@ -17,7 +18,6 @@ class CoffeeViewModel(application: Application) :
     AndroidViewModel(application) {
 
     private val api = RetrofitClient.apiService
-
     private val tokenManager = TokenManager(application)
 
     private val _daftarCoffee = mutableStateListOf<Coffee>()
@@ -46,7 +46,10 @@ class CoffeeViewModel(application: Application) :
         ambilCoffee()
     }
 
+    // Mengambil daftar menu dari API
     fun ambilCoffee() {
+        if (loading) return
+
         viewModelScope.launch {
             loading = true
             pesanError = null
@@ -58,7 +61,6 @@ class CoffeeViewModel(application: Application) :
                     val data = response.body().orEmpty()
 
                     _daftarCoffee.clear()
-
                     _daftarCoffee.addAll(
                         data.map {
                             Coffee(
@@ -84,8 +86,16 @@ class CoffeeViewModel(application: Application) :
         }
     }
 
+    // Memuat ulang daftar menu
+    fun muatUlangMenu() {
+        if (!loading) {
+            ambilCoffee()
+        }
+    }
+
     fun tambahCoffee(coffee: Coffee) {
         val token = getToken() ?: return
+        if (loading) return
 
         viewModelScope.launch {
             loading = true
@@ -101,10 +111,7 @@ class CoffeeViewModel(application: Application) :
                     gambar = coffee.gambar
                 )
 
-                val response = api.createCoffee(
-                    token,
-                    request
-                )
+                val response = api.createCoffee(token, request)
 
                 if (response.isSuccessful) {
                     ambilCoffee()
@@ -122,6 +129,7 @@ class CoffeeViewModel(application: Application) :
 
     fun ubahCoffee(coffee: Coffee) {
         val token = getToken() ?: return
+        if (loading) return
 
         viewModelScope.launch {
             loading = true
@@ -159,16 +167,14 @@ class CoffeeViewModel(application: Application) :
 
     fun hapusCoffee(id: Int) {
         val token = getToken() ?: return
+        if (loading) return
 
         viewModelScope.launch {
             loading = true
             pesanError = null
 
             try {
-                val response = api.deleteCoffee(
-                    token,
-                    id
-                )
+                val response = api.deleteCoffee(token, id)
 
                 if (response.isSuccessful) {
                     ambilCoffee()
@@ -184,5 +190,3 @@ class CoffeeViewModel(application: Application) :
         }
     }
 }
-
-
