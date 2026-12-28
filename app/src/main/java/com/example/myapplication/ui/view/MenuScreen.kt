@@ -290,3 +290,54 @@ fun MenuCoffeeCard(
 
 
 
+
+
+if (filteredMenu.isEmpty()) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                "☕",
+                fontSize = 40.sp
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            Text(
+                if (search.isNotBlank()) {
+                    "Menu '${search}' tidak ditemukan"
+                } else {
+                    "Belum ada menu tersedia"
+                },
+                color = MenuBrown,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                "Coba kata kunci pencarian lainnya.",
+                color = MenuLightBrown,
+                fontSize = 12.sp
+            )
+        }
+    }
+} else {
+    LazyColumn(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(13.dp)
+    ) {
+        items(filteredMenu) { coffee ->
+            MenuCoffeeCard(
+                coffee = coffee,
+                isAdmin = isAdmin,
+                onAddCart = { onAddCart(coffee) },
+                onDelete = { coffeeToDelete = coffee }
+            )
+        }
+    }
+}
