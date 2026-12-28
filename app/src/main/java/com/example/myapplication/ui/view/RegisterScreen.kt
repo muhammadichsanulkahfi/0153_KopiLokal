@@ -79,7 +79,10 @@ fun RegisterScreen(
 
                 OutlinedTextField(
                     value = nama,
-                    onValueChange = { nama = it },
+                    onValueChange = {
+                        nama = it
+                        errorMessage = ""
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Nama Lengkap") },
                     placeholder = { Text("Masukkan nama") },
@@ -92,7 +95,10 @@ fun RegisterScreen(
 
                 OutlinedTextField(
                     value = email,
-                    onValueChange = { email = it },
+                    onValueChange = {
+                        email = it
+                        errorMessage = ""
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Email") },
                     placeholder = { Text("Masukkan email") },
@@ -104,16 +110,32 @@ fun RegisterScreen(
                     shape = RoundedCornerShape(12.dp)
                 )
 
+                if (email.isNotBlank() &&
+                    !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
+                ) {
+                    Text(
+                        "Format email belum valid.",
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 12.sp
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(10.dp))
 
                 OutlinedTextField(
                     value = password,
-                    onValueChange = { password = it },
+                    onValueChange = {
+                        password = it
+                        errorMessage = ""
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Password") },
                     singleLine = true,
                     enabled = !isLoading,
                     visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password
+                    ),
                     shape = RoundedCornerShape(12.dp)
                 )
 
@@ -121,31 +143,37 @@ fun RegisterScreen(
 
                 OutlinedTextField(
                     value = konfirmasiPassword,
-                    onValueChange = { konfirmasiPassword = it },
+                    onValueChange = {
+                        konfirmasiPassword = it
+                        errorMessage = ""
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Konfirmasi Password") },
                     singleLine = true,
                     enabled = !isLoading,
                     visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password
+                    ),
                     shape = RoundedCornerShape(12.dp)
                 )
 
-                // Validasi lokal
-                if (errorMessage.isNotEmpty()) {
+                if (errorMessage.isNotBlank()) {
                     Spacer(modifier = Modifier.height(8.dp))
+
                     Text(
                         errorMessage,
-                        color = Color.Red,
+                        color = MaterialTheme.colorScheme.error,
                         fontSize = 12.sp
                     )
                 }
 
-                // Pesan error dari backend
                 if (pesanError.isNotBlank()) {
                     Spacer(modifier = Modifier.height(8.dp))
+
                     Text(
                         pesanError,
-                        color = Color.Red,
+                        color = MaterialTheme.colorScheme.error,
                         fontSize = 12.sp
                     )
                 }
@@ -155,15 +183,15 @@ fun RegisterScreen(
                 Button(
                     onClick = {
                         when {
-                            nama.isBlank() ||
-                                    email.isBlank() ||
+                            nama.trim().isBlank() ||
+                                    email.trim().isBlank() ||
                                     password.isBlank() ||
                                     konfirmasiPassword.isBlank() -> {
                                 errorMessage = "Semua kolom wajib diisi."
                             }
 
                             !Patterns.EMAIL_ADDRESS
-                                .matcher(email).matches() -> {
+                                .matcher(email.trim()).matches() -> {
                                 errorMessage = "Format email tidak valid."
                             }
 
@@ -177,7 +205,11 @@ fun RegisterScreen(
 
                             else -> {
                                 errorMessage = ""
-                                onRegister(nama, email, password)
+                                onRegister(
+                                    nama.trim(),
+                                    email.trim(),
+                                    password
+                                )
                             }
                         }
                     },
