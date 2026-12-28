@@ -45,6 +45,8 @@ https://github.com/muhammadichsanulkahfi/0153\_API\_KopiLokal
 
 📅 Minggu 1 (23 November 2026 – 29 November 2026)
 - Inisialisasi & Setup Project (27658e7): Pembuatan repository dan inisialisasi awal project KopiLokal Android sebagai dasar pengembangan aplikasi.
+
+
 📅 Minggu 2 (21 Desember 2026 – 27 Desember 2026)
 - Pembaruan Aplikasi Utama (078a904, a4f7e2e): Memperbarui project KopiLokal dan menyempurnakan aplikasi Android sebagai persiapan project akhir.
 - Dokumentasi Project (ed366ea, 935963c): Menambahkan README serta dokumentasi fitur aplikasi dan teknologi yang digunakan.
