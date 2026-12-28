@@ -246,11 +246,10 @@ fun MenuCoffeeCard(
                     color = MenuLightBrown
                 )
                 Text(
-                    "Stok: ${coffee.stok}",
+                    if (coffee.tersedia) "Stok: ${coffee.stok}" else coffee.statusStok,
                     fontSize = 11.sp,
-                    color = Color.Gray
+                    color = if (coffee.tersedia) Color.Gray else Color.Red
                 )
-
                 Spacer(Modifier.height(7.dp))
 
                 Button(
