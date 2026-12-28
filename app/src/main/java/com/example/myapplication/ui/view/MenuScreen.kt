@@ -240,12 +240,11 @@ fun MenuCoffeeCard(
                 Spacer(Modifier.height(6.dp))
 
                 Text(
-                    "Rp ${"%,.0f".format(coffee.harga)}",
+                    coffee.hargaFormat,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = MenuLightBrown
                 )
-
                 Text(
                     "Stok: ${coffee.stok}",
                     fontSize = 11.sp,

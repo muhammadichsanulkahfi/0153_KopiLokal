@@ -11,6 +11,7 @@ data class Coffee(
 ) {
     val tersedia: Boolean
         get() = stok > 0
+
+    val hargaFormat: String
+        get() = "Rp ${java.text.NumberFormat.getIntegerInstance(java.util.Locale("id", "ID")).format(harga)}"
 }
-
-
