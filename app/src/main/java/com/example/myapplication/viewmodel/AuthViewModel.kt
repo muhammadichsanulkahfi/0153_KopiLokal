@@ -25,14 +25,30 @@ class AuthViewModel(
     var isLoading = mutableStateOf(false)
         private set
 
+    fun resetPesanError() {
+        pesanError.value = ""
+    }
+
     fun register(
         nama: String,
         email: String,
         password: String,
         onSuccess: () -> Unit
     ) {
-        if (nama.isBlank() || email.isBlank() || password.isBlank()) {
+        if (isLoading.value) return
+
+        val namaBersih = nama.trim()
+        val emailBersih = email.trim()
+
+        if (namaBersih.isBlank() || emailBersih.isBlank() || password.isBlank()) {
             pesanError.value = "Semua kolom harus diisi."
+            return
+        }
+
+        if (!android.util.Patterns.EMAIL_ADDRESS
+                .matcher(emailBersih).matches()
+        ) {
+            pesanError.value = "Format email tidak valid."
             return
         }
 
@@ -47,7 +63,7 @@ class AuthViewModel(
 
             try {
                 val response = RetrofitClient.apiService.register(
-                    RegisterRequest(nama, email, password)
+                    RegisterRequest(namaBersih, emailBersih, password)
                 )
 
                 if (response.isSuccessful) {
@@ -94,8 +110,19 @@ class AuthViewModel(
         password: String,
         onSuccess: () -> Unit
     ) {
-        if (email.isBlank() || password.isBlank()) {
+        if (isLoading.value) return
+
+        val emailBersih = email.trim()
+
+        if (emailBersih.isBlank() || password.isBlank()) {
             pesanError.value = "Email dan password wajib diisi."
+            return
+        }
+
+        if (!android.util.Patterns.EMAIL_ADDRESS
+                .matcher(emailBersih).matches()
+        ) {
+            pesanError.value = "Format email tidak valid."
             return
         }
 
@@ -105,7 +132,7 @@ class AuthViewModel(
 
             try {
                 val response = RetrofitClient.apiService.login(
-                    LoginRequest(email, password)
+                    LoginRequest(emailBersih, password)
                 )
 
                 if (response.isSuccessful) {
