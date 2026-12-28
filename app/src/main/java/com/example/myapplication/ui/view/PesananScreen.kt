@@ -1,3 +1,4 @@
+
 package com.example.myapplication.ui.view
 
 import androidx.compose.foundation.BorderStroke
@@ -10,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -34,9 +36,17 @@ fun PesananScreen(
     val totalHarga = cartItems.sumOf { it.harga }
     val groupedItems = cartItems.groupBy { it.id }
 
-    var metodePembayaran by remember { mutableStateOf("QRIS") }
-    var tampilPembayaran by remember { mutableStateOf(false) }
-    var tampilBerhasil by remember { mutableStateOf(false) }
+    var metodePembayaran by rememberSaveable {
+        mutableStateOf("QRIS")
+    }
+
+    var tampilPembayaran by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    var tampilBerhasil by rememberSaveable {
+        mutableStateOf(false)
+    }
 
     Column(
         modifier = Modifier
@@ -197,16 +207,8 @@ fun PesananScreen(
                         Triple("OVO", "", "Pembayaran melalui OVO"),
                         Triple("DANA", "", "Pembayaran melalui DANA"),
                         Triple("ShopeePay", "", "Pembayaran melalui ShopeePay"),
-                        Triple(
-                            "Kartu Debit/Kredit",
-                            "💳",
-                            "Visa, Mastercard, dan kartu lainnya"
-                        ),
-                        Triple(
-                            "Tunai di Kasir",
-                            "💵",
-                            "Bayar langsung di kasir KopiLokal"
-                        )
+                        Triple("Kartu Debit/Kredit", "💳", "Visa, Mastercard, dan kartu lainnya"),
+                        Triple("Tunai di Kasir", "💵", "Bayar langsung di kasir KopiLokal")
                     )
 
                     Column(
@@ -229,10 +231,7 @@ fun PesananScreen(
                                 ),
                                 border =
                                     if (metodePembayaran == nama)
-                                        BorderStroke(
-                                            1.5.dp,
-                                            OrderBrown
-                                        )
+                                        BorderStroke(1.5.dp, OrderBrown)
                                     else null
                             ) {
                                 Row(
@@ -378,7 +377,6 @@ fun PesananScreen(
         }
     }
 
-    // Dialog detail pembayaran
     if (tampilPembayaran) {
         AlertDialog(
             onDismissRequest = {
@@ -404,10 +402,7 @@ fun PesananScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    Text(
-                        "Total Pembayaran",
-                        color = Color.Gray
-                    )
+                    Text("Total Pembayaran", color = Color.Gray)
 
                     Text(
                         "Rp ${"%,.0f".format(totalHarga)}",
@@ -419,34 +414,25 @@ fun PesananScreen(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     when (metodePembayaran) {
-                        "QRIS" -> {
-                            TampilanQRIS(totalHarga)
-                        }
+                        "QRIS" -> TampilanQRIS(totalHarga)
 
                         "Transfer Bank" -> {
                             Text("🏦", fontSize = 45.sp)
-
                             Text(
                                 "Bank BRI",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp,
                                 color = OrderBrown
                             )
-
                             Spacer(modifier = Modifier.height(8.dp))
-
                             Text("Nomor Rekening Contoh")
-
                             Text(
                                 "0000 1234 5678",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp
                             )
-
                             Text("Atas Nama: KopiLokal")
-
                             Spacer(modifier = Modifier.height(8.dp))
-
                             Text(
                                 "Rekening hanya contoh untuk simulasi.",
                                 color = Color.Gray,
@@ -457,14 +443,12 @@ fun PesananScreen(
 
                         "COD" -> {
                             Text("🚚", fontSize = 50.sp)
-
                             Text(
                                 "Bayar di Tempat",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp,
                                 color = OrderBrown
                             )
-
                             Text(
                                 "Pembayaran dilakukan ketika pesanan diterima.",
                                 color = Color.Gray,
@@ -475,27 +459,21 @@ fun PesananScreen(
 
                         "GoPay", "OVO", "DANA", "ShopeePay" -> {
                             LogoPembayaran(metodePembayaran)
-
                             Spacer(modifier = Modifier.height(12.dp))
-
                             Text(
                                 "Pembayaran $metodePembayaran",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp,
                                 color = OrderBrown
                             )
-
                             Spacer(modifier = Modifier.height(6.dp))
-
                             Text(
                                 "Kamu akan diarahkan ke aplikasi $metodePembayaran untuk menyelesaikan pembayaran.",
                                 color = Color.Gray,
                                 fontSize = 12.sp,
                                 textAlign = TextAlign.Center
                             )
-
                             Spacer(modifier = Modifier.height(8.dp))
-
                             Text(
                                 "SIMULASI PEMBAYARAN",
                                 color = OrderBrown,
@@ -506,23 +484,19 @@ fun PesananScreen(
 
                         "Kartu Debit/Kredit" -> {
                             Text("💳", fontSize = 48.sp)
-
                             Text(
                                 "Kartu Debit/Kredit",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp,
                                 color = OrderBrown
                             )
-
                             Text(
                                 "Pembayaran menggunakan kartu Visa, Mastercard, atau kartu lainnya.",
                                 color = Color.Gray,
                                 fontSize = 12.sp,
                                 textAlign = TextAlign.Center
                             )
-
                             Spacer(modifier = Modifier.height(8.dp))
-
                             Text(
                                 "SIMULASI — data kartu tidak diminta",
                                 color = OrderBrown,
@@ -534,14 +508,12 @@ fun PesananScreen(
 
                         "Tunai di Kasir" -> {
                             Text("💵", fontSize = 48.sp)
-
                             Text(
                                 "Bayar Tunai di Kasir",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp,
                                 color = OrderBrown
                             )
-
                             Text(
                                 "Tunjukkan ringkasan pesanan kepada kasir dan bayar langsung di kasir KopiLokal.",
                                 color = Color.Gray,
@@ -566,10 +538,7 @@ fun PesananScreen(
                         if (
                             metodePembayaran == "COD" ||
                             metodePembayaran == "Tunai di Kasir"
-                        )
-                            "Buat Pesanan"
-                        else
-                            "Konfirmasi",
+                        ) "Buat Pesanan" else "Konfirmasi",
                         color = OrderBrown
                     )
                 }
@@ -586,7 +555,6 @@ fun PesananScreen(
         )
     }
 
-    // Dialog berhasil
     if (tampilBerhasil) {
         AlertDialog(
             onDismissRequest = {
@@ -624,7 +592,6 @@ fun PesananScreen(
     }
 }
 
-// Logo pembayaran bergaya brand
 @Composable
 fun LogoPembayaran(nama: String) {
     val warna = when (nama) {
@@ -656,7 +623,6 @@ fun LogoPembayaran(nama: String) {
     }
 }
 
-// Tampilan QRIS simulasi
 @Composable
 fun TampilanQRIS(totalHarga: Double) {
     Column(
