@@ -1,3 +1,4 @@
+
 package com.example.myapplication.ui.view
 
 import androidx.compose.foundation.background
@@ -90,7 +91,9 @@ fun MenuScreen(
 
         Spacer(Modifier.height(10.dp))
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             categories.forEach { category ->
                 FilterChip(
                     selected = selectedCategory == category,
@@ -117,13 +120,36 @@ fun MenuScreen(
 
         if (filteredMenu.isEmpty()) {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    "Menu tidak ditemukan ☕",
-                    color = MenuLightBrown
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("☕", fontSize = 40.sp)
+
+                    Spacer(Modifier.height(8.dp))
+
+                    Text(
+                        if (search.isNotBlank()) {
+                            "Menu '$search' tidak ditemukan"
+                        } else if (selectedCategory != "Semua") {
+                            "Belum ada menu kategori $selectedCategory"
+                        } else {
+                            "Belum ada menu tersedia"
+                        },
+                        color = MenuBrown,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        "Coba kata kunci atau kategori lainnya.",
+                        color = MenuLightBrown,
+                        fontSize = 12.sp
+                    )
+                }
             }
         } else {
             LazyColumn(
@@ -245,11 +271,13 @@ fun MenuCoffeeCard(
                     fontWeight = FontWeight.Bold,
                     color = MenuLightBrown
                 )
+
                 Text(
                     if (coffee.tersedia) "Stok: ${coffee.stok}" else coffee.statusStok,
                     fontSize = 11.sp,
                     color = if (coffee.tersedia) Color.Gray else Color.Red
                 )
+
                 Spacer(Modifier.height(7.dp))
 
                 Button(
@@ -284,60 +312,6 @@ fun MenuCoffeeCard(
                     }
                 }
             }
-        }
-    }
-}
-
-
-
-
-
-if (filteredMenu.isEmpty()) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .weight(1f),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                "☕",
-                fontSize = 40.sp
-            )
-
-            Spacer(Modifier.height(8.dp))
-
-            Text(
-                if (search.isNotBlank()) {
-                    "Menu '${search}' tidak ditemukan"
-                } else {
-                    "Belum ada menu tersedia"
-                },
-                color = MenuBrown,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                "Coba kata kunci pencarian lainnya.",
-                color = MenuLightBrown,
-                fontSize = 12.sp
-            )
-        }
-    }
-} else {
-    LazyColumn(
-        modifier = Modifier.weight(1f),
-        verticalArrangement = Arrangement.spacedBy(13.dp)
-    ) {
-        items(filteredMenu) { coffee ->
-            MenuCoffeeCard(
-                coffee = coffee,
-                isAdmin = isAdmin,
-                onAddCart = { onAddCart(coffee) },
-                onDelete = { coffeeToDelete = coffee }
-            )
         }
     }
 }
