@@ -43,28 +43,25 @@ KopiLokal merupakan aplikasi Android untuk pengelolaan menu kopi dan pemesanan.
 https://github.com/muhammadichsanulkahfi/0153\_API\_KopiLokal
 
 
+Riwayat Pengembangan KopiLokal Berdasarkan SRS Final
 📅 Minggu 1 (23 November 2026 – 29 November 2026)
-- Inisialisasi & Setup Project (27658e7): Pembuatan repository dan inisialisasi awal project KopiLokal Android sebagai dasar pengembangan aplikasi.
+- Inisialisasi Project (27658e7): Membuat repository dan melakukan inisialisasi awal aplikasi KopiLokal Android sebagai dasar pengembangan sistem.
 
-
+  
 📅 Minggu 2 (21 Desember 2026 – 27 Desember 2026)
-- Pembaruan Aplikasi Utama (078a904, a4f7e2e): Memperbarui project KopiLokal dan menyempurnakan aplikasi Android sebagai persiapan project akhir.
-- Dokumentasi Project (ed366ea, 935963c): Menambahkan README serta dokumentasi fitur aplikasi dan teknologi yang digunakan.
-- Penyempurnaan Pencarian Menu (91439d2, b1e1375, e902fc7, e1f0c47): Memperbaiki pencarian menu dengan menghilangkan spasi input yang tidak diperlukan, menambahkan pesan ketika hasil pencarian kosong, serta menyediakan tombol reset filter dan hapus pencarian.
-- Penyempurnaan Filter Kategori Menu (dc660f2, 1337223): Menambahkan scroll horizontal pada filter kategori dan menampilkan kategori aktif di samping jumlah menu.
-- Pengelolaan Ketersediaan Menu (30b6109, 0c26d01, a458c6e, 1b080f2): Memperbaiki warna tombol ketika menu habis, menambahkan properti ketersediaan pada model Coffee, menghubungkan status ketersediaan dengan proses pemesanan, serta menampilkan informasi stok pada kartu menu.
+- Pengembangan Aplikasi Utama (078a904, a4f7e2e): Memperbarui dan menyempurnakan aplikasi KopiLokal sebagai implementasi kebutuhan sistem berbasis Android.
+- Dokumentasi Sistem (ed366ea, 935963c): Menambahkan README yang menjelaskan fitur aplikasi dan teknologi yang digunakan.
+- Pengembangan Katalog dan Pencarian Produk (91439d2, b1e1375, e902fc7, e1f0c47, 7522e45, e2c2491): Menyempurnakan pencarian produk, menghilangkan spasi input yang tidak diperlukan, menampilkan informasi ketika hasil pencarian kosong, serta menyediakan fitur reset filter dan hapus pencarian sesuai kebutuhan katalog produk.
+- Pengembangan Filter Kategori (dc660f2, 1337223): Menambahkan navigasi kategori secara horizontal dan menampilkan kategori aktif pada halaman menu.
+- Pengelolaan Harga dan Ketersediaan Produk (bd7e65f, 3783f77, 30b6109, 0c26d01, a458c6e, 1b080f2): Menambahkan informasi harga dan ketersediaan produk, menghubungkan status stok dengan proses pemesanan, serta menampilkan informasi stok pada kartu menu.
+- Penyempurnaan Pengelolaan Data Produk (4fe4f1f): Menambahkan fungsi percobaan ulang ketika proses pengambilan data produk mengalami kendala.
 
 
 📅 Minggu 3 (28 Desember 2026)
-- Pembaruan Dokumentasi Project (dc3f5a4, 26b9085): Memperbarui README dengan menambahkan informasi timeline dan riwayat pengembangan project KopiLokal.
-- Penyempurnaan Tampilan Kategori Menu (42839a0): Menampilkan label kategori kopi pada kartu menu agar pengguna lebih mudah mengenali jenis minuman.
-- Pengelolaan Pesan Error dan Data Menu (7547f7b, 4fe4f1f): Menambahkan fungsi reset pesan error dan fitur percobaan ulang ketika proses pengambilan data menu mengalami kegagalan.
-- Penyempurnaan Model Coffee (bd7e65f, 3783f77): Menambahkan properti format harga dan status ketersediaan pada model Coffee untuk mendukung tampilan informasi menu.
-- Penyempurnaan Tampilan Menu Kosong (7522e45, e2c2491): Memperbaiki tampilan ketika data menu kosong agar pengguna mendapatkan informasi yang lebih jelas.
-- Penyempurnaan Pengelolaan Data Menu (c2a817a): Memperbaiki proses pembaruan data menu agar informasi yang ditampilkan dapat diperbarui dengan lebih baik.
-- Penyempurnaan Autentikasi Pengguna (08c34bb): Menambahkan validasi autentikasi dan memperbaiki pengelolaan status loading pada proses login dan registrasi.
+- Penyempurnaan Dokumentasi Sistem (dc3f5a4, 26b9085): Memperbarui README dengan informasi timeline dan perkembangan project.
+- Penyempurnaan Informasi Katalog (42839a0): Menampilkan label kategori pada kartu produk agar pelanggan lebih mudah mengenali jenis menu.
+- Penyempurnaan Pengelolaan Data dan Pesan Kesalahan (7547f7b, c2a817a): Menambahkan fungsi reset pesan error dan memperbaiki proses pembaruan data menu.
+- Implementasi Autentikasi Pengguna (08c34bb, 49165bb, caaacdf): Menyempurnakan validasi login dan registrasi, pemeriksaan format email, validasi password, serta pengelolaan status loading dan pesan kesalahan.
 - Penyempurnaan Halaman Pemesanan (ffbe5ea): Mempertahankan kondisi halaman pemesanan ketika terjadi perubahan konfigurasi perangkat.
-- Penyempurnaan Profil Pengguna (f2be8eb): Memperbaiki tampilan informasi profil pengguna agar lebih rapi dan mudah dibaca.
-- Penyempurnaan Halaman Login (49165bb): Menambahkan validasi form login dan mengatur kondisi tombol berdasarkan kelengkapan input serta proses loading.
-- Penyempurnaan Halaman Registrasi (caaacdf): Memperbaiki validasi pendaftaran akun, termasuk format email, panjang password, dan kesesuaian konfirmasi password.
+- Penyempurnaan Profil Pengguna (f2be8eb): Memperbaiki tampilan informasi profil pengguna agar lebih terstruktur dan mudah dibaca.
 
